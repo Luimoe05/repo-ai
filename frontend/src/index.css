@@ -3,46 +3,51 @@
   --motion-state: 220ms;
   --motion-view: 280ms;
   color-scheme: light;
-  --paper: oklch(97% .014 295);
-  --sheet: oklch(99.5% .003 295);
-  --sunk: oklch(94.7% .022 295);
-  --intro: oklch(93.5% .03 295);
-  --ink: oklch(30% .072 295);
-  --ink-2: oklch(44% .04 295);
-  --ink-3: oklch(49% .032 295);
-  --rule: oklch(82% .033 295);
-  --rule-soft: oklch(89% .025 295);
-  --accent: oklch(40% .14 295);
-  --accent-hover: oklch(34% .14 295);
-  --accent-wash: oklch(40% .14 295 / .07);
-  --accent-ring: oklch(40% .14 295 / .18);
-  --on-accent: oklch(98% .005 300);
-  --oxide: oklch(45% .16 30);
-  --oxide-wash: oklch(45% .16 30 / .07);
+  --paper: oklch(97.3% .011 117);
+  --sheet: oklch(99.2% .005 117);
+  --sunk: oklch(93.5% .022 125);
+  --intro: oklch(95.1% .018 125);
+  --ink: oklch(23% .034 157);
+  --ink-2: oklch(37% .028 157);
+  --ink-3: oklch(46% .026 157);
+  --control-edge: oklch(57% .035 150);
+  --rule: oklch(81% .03 135);
+  --rule-soft: oklch(89% .022 130);
+  --accent: oklch(38% .085 155);
+  --accent-hover: oklch(32% .074 155);
+  --accent-wash: oklch(38% .085 155 / .08);
+  --on-accent: oklch(98% .015 115);
+  --oxide: oklch(44% .16 30);
+  --oxide-wash: oklch(44% .16 30 / .07);
+  --proof: oklch(28% .05 157);
+  --proof-ink: oklch(97% .025 122);
+  --proof-secondary: oklch(84% .034 140);
+  --proof-highlight: oklch(88% .135 121);
+  --proof-rule: oklch(70% .06 145 / .42);
   --face-text: 'Manrope',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
   --face-code: ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-  --radius: 14px;
+  --radius: 8px;
   --ease: cubic-bezier(.22,1,.36,1);
 }
 
 [data-theme=dark] {
   color-scheme: dark;
-  --paper: oklch(19% .009 300);
-  --sheet: oklch(21% .01 300);
-  --sunk: oklch(25% .013 300);
-  --intro: oklch(23% .02 300);
-  --ink: oklch(93% .006 300);
-  --ink-2: oklch(77% .012 300);
-  --ink-3: oklch(69% .015 300);
-  --rule: oklch(39% .018 300);
-  --rule-soft: oklch(31% .015 300);
-  --accent: oklch(79% .105 310);
-  --accent-hover: oklch(86% .08 310);
-  --accent-wash: oklch(79% .105 310 / .1);
-  --accent-ring: oklch(79% .105 310 / .22);
-  --on-accent: oklch(20% .02 300);
-  --oxide: oklch(77% .13 30);
-  --oxide-wash: oklch(77% .13 30 / .08);
+  --paper: oklch(20.5% .017 157);
+  --sheet: oklch(23% .018 155);
+  --sunk: oklch(29% .024 155);
+  --intro: oklch(24.5% .022 155);
+  --ink: oklch(96% .012 120);
+  --ink-2: oklch(85% .02 135);
+  --ink-3: oklch(75% .023 145);
+  --control-edge: oklch(61% .038 150);
+  --rule: oklch(42% .03 151);
+  --rule-soft: oklch(34% .024 151);
+  --accent: oklch(87% .13 122);
+  --accent-hover: oklch(93% .105 122);
+  --accent-wash: oklch(87% .13 122 / .10);
+  --on-accent: oklch(22% .04 155);
+  --oxide: oklch(79% .12 34);
+  --oxide-wash: oklch(79% .12 34 / .1);
 }
 
 *,*::before,*::after {
@@ -135,8 +140,7 @@ a {
 
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after {
-    animation-duration: .01ms!important;
-    animation-iteration-count: 1!important;
+    animation: none!important;
     transition-duration: .01ms!important;
     scroll-behavior: auto!important;
   }

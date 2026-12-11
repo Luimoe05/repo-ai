@@ -1,37 +1,27 @@
 # RepoAI interface foundations
 
-## Purpose and register
+The landing page introduces repository exploration to a developer reading unfamiliar code. The answer workspace supports a longer session of reading, asking and returning to earlier questions. The research behind these decisions is in [Designing RepoAI around the first question](STARTUP-DESIGN.md).
 
-The working interface is product UI. A developer opens a repository, asks a question, and returns to an answer without learning a new navigation model. The start screen borrows the spacious visual rhythm of https://www.nowadays.ai/ while keeping repository exploration as the primary task.
+## Composition
 
-## Theme and color
+The wide landing page pairs a left-aligned introduction and repository field with a worked example. The example identifies the repository, poses a question and answers it with a traceable source file. Its small diagram illustrates the two FastAPI routes in RepoAI’s own backend. The underlined file path opens the implementation on GitHub.
 
-Scene: a developer at a daylight desk, reading an unfamiliar codebase alongside their editor. Use a light lavender canvas, deep violet text, and near-white reading surfaces. The restrained color strategy reserves saturated violet for primary actions, keyboard focus, and selection. All color roles use OKLCH in `frontend/src/index.css`.
+At widths of 1000px or less, the form precedes the example in one column. At 740px or less, the submit button sits below the URL. Sample repository buttons populate and focus the field so visitors can review their selection before indexing.
 
-Light is the default on first visit. A saved theme preference takes precedence. The dark alternative preserves the same hierarchy for dim environments. Errors use an oxide role and an explicit text label.
+## Color and type
 
-## Typography
+In daylight, the page uses a warm off-white canvas, ink-green type and a dense forest-green example surface. The pale lime diagram identifies the application's entry point and traces its two routes. In the alternate dark theme, the reading surface becomes deep green and the primary interaction color becomes lime. The saved theme preference persists across visits.
 
-Self-host the variable Manrope font, with its OFL license in `frontend/public/fonts/`. Use the native sans stack as fallback and monospace for source code. The desktop introduction is 72px, with 60px, 48px, and 40px steps for smaller viewports. Keep working interface labels compact, body copy at 15–16px, and prose limited to 70ch. Use sentence case and solid text colors.
+Use the semantic OKLCH roles in frontend/src/index.css for text, primary actions, control edges, focus, errors and the worked example. Errors carry a text label. Selected questions use weight and an underline alongside color.
 
-## Structure
+Self-hosted Manrope gives the headline a compact silhouette and keeps the answer prose legible. The introduction ranges from 43px on small phones to 88px on large displays. Use native monospace for code, paths, repository identifiers in the toolbar and question numbers. Constrain answer text to 70ch. Code blocks scroll independently when a line exceeds that width.
 
-The start screen centers one introduction and one repository field. Compact example buttons populate and focus the field without submitting. A single secondary lavender panel demonstrates useful questions and lists supported languages. Avoid repeated setup instructions and extra introductory headings.
+## Workspace
 
-The answer workspace uses a repository toolbar, question history, a scrollable reading surface, and an anchored composer. On small screens, history becomes a horizontally scrollable index. Numbered questions connect history entries to answers. The repository form stacks its action beneath the input on mobile.
+The wordmark, repository toolbar and theme controls carry across both screens. The active repository names the workspace. Starter questions introduce the empty reading surface. Once a question has been asked, its numbered history entry links to the corresponding answer. Mobile history scrolls horizontally. The composer shares the reading column’s alignment and keeps space for the submit action as a draft grows.
 
-## Components and behavior
+## Interaction and motion
 
-Fields use 16px corners, primary buttons use 11px corners, theme and repository-switch controls use rounded shapes, and the secondary start-screen panel uses 24px corners. Interactive controls have at least 44px touch targets. Inputs have associated accessible labels and contextual help. Disabled controls remain legible. Errors appear beside the affected task and never rely on color alone.
+Use short transform and opacity transitions to connect changes of state. Give incoming answers a 180ms reveal. Use a shared wordmark during supported view transitions. Keep the repository field stationary and show indexing progress in its helper region. Honor reduced motion for entry, progress, scrolling and response feedback.
 
-Indexing uses an indeterminate indicator and elapsed time, without invented percentages or completion stages. Reserve feedback space so example selection does not shift nearby controls. URL validation accepts scheme-free GitHub repository roots. Long indexing failures retain the recovery action.
-
-Answers render immediately. The composer grows with its content, keeps focus after submission, and remains editable during a request. Only one answer request runs at a time; leaving aborts it. History follows reading position. Mobile form inputs use 16px type to avoid focus zoom.
-
-## Motion and accessibility
-
-Use 140ms press feedback, 220ms control changes, and 280ms workspace transitions with the shared quintic ease-out curve. Native View Transitions share the brand mark, with immediate updates when unsupported or reduced motion is requested. Animate opacity and transforms only. Loading indicators respect reduced-motion preferences.
-
-The start screen enters with a 560ms fade and 14px upward reveal. Stagger the introduction, repository field, supporting panel, and footer by up to 260ms. Keep navigation immediately visible. Focusing the repository field ends its entrance immediately. Skip the entrance entirely when reduced motion is preferred.
-
-Maintain visible keyboard focus, semantic landmarks, accessible control names, and sufficient text contrast. Avoid decorative gradients, glass effects, side-stripe accents, repeated feature cards, and nested cards.
+Retain visible focus, labeled fields, minimum 44px action targets, keyboard submission and a multiline shortcut. Show the elapsed indexing time and offer a retry beside failed input. The composer remains editable while an answer is pending.

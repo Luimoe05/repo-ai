@@ -37,13 +37,20 @@ def _format_match(match: dict) -> str:
     return f"Source: {location}\n{meta['text']}"
 
 
-def query(question: str, top_k: int = 5) -> str:
+class RepositoryUnavailable(Exception):
+    """The shared index no longer contains this workspace's repository."""
+
+
+def query(question: str, top_k: int = 5, repo_url: str | None = None) -> str:
     embedding = openai_client.embeddings.create(
         model=settings.embedding_model,
         input=question,
     ).data[0].embedding
 
-    results = _index().query(vector=embedding, top_k=top_k, include_metadata=True)
+    scope = {"filter": {"repo_url": {"$eq": repo_url}}} if repo_url else {}
+    results = _index().query(vector=embedding, top_k=top_k, include_metadata=True, **scope)
+    if repo_url and not results["matches"]:
+        raise RepositoryUnavailable
 
     context = "\n\n---\n\n".join(_format_match(m) for m in results["matches"])
 

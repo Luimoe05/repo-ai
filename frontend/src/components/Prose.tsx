@@ -1,55 +1,63 @@
-import { useMemo } from 'react'
+import { useMemo, type ReactNode } from 'react'
 
-/** Inline text and emphasis, or an intact fenced code block. */
-type Token =
-  | { kind: 'word'; text: string; style?: 'strong' | 'em' | 'code' }
-  | { kind: 'pre'; text: string }
+const inlineText = (text: string) =>
+  text.split(/(\*\*[^*\n]+\*\*|\*[^*\n]+\*|`[^`\n]+`)/g).map((part, i) => {
+    if (i % 2 === 0) return part
+    if (part.startsWith('`')) return <code key={i}>{part.slice(1, -1)}</code>
+    if (part.startsWith('**')) return <strong key={i}>{part.slice(2, -2)}</strong>
+    return <em key={i}>{part.slice(1, -1)}</em>
+  })
 
-/** Keep source code intact while rendering supported inline formatting. */
-function tokenize(content: string): Token[] {
-  const out: Token[] = []
-  const parts = content.split(/(```[\s\S]*?```)/g)
-  const fenced = parts.length > 1
+const heading = /^ {0,3}#{1,6}\s+(.+)$/
+const bullet = /^ {0,3}[-*+]\s+(.+)$/
 
-  for (const part of parts) {
-    if (part.startsWith('```') && part.endsWith('```')) {
-      const inner = part.slice(3, -3)
-      const newlineAt = inner.indexOf('\n')
-      const code = newlineAt >= 0 ? inner.slice(newlineAt + 1) : inner
-      out.push({ kind: 'pre', text: code.replace(/\s+$/, '') })
+function renderBlocks(content: string) {
+  const blocks: ReactNode[] = []
+  const parts = content.replace(/\r\n/g, '\n').split(/(```[\s\S]*?```)/g)
+
+  for (const [partIndex, part] of parts.entries()) {
+    if (partIndex % 2 === 1) {
+      const inside = part.slice(3, -3)
+      const code = inside.slice(inside.indexOf('\n') + 1).replace(/\n$/, '')
+      blocks.push(<pre key={blocks.length}><code>{code}</code></pre>)
       continue
     }
 
-    /* The container is pre-wrap, so newlines touching a fence would stack on
-       top of the block's own margin. Let the margin do the spacing. */
-    const text = fenced ? part.replace(/^\n+/, '').replace(/\n+$/, '') : part
-    if (!text) continue
+    const lines = part.split('\n')
+    let i = 0
+    while (i < lines.length) {
+      const line = lines[i++]
+      if (!line.trim()) continue
 
-    for (const seg of text.split(/(\*\*[^*\n]+\*\*|\*[^*\n]+\*|`[^`]+`)/g)) {
-      if (!seg) continue
+      const title = line.match(heading)
+      if (title) {
+        blocks.push(<h3 key={blocks.length}>{inlineText(title[1])}</h3>)
+        continue
+      }
 
-      if (/^\*\*[^*]+\*\*$/.test(seg)) { out.push({ kind: 'word', text: seg.slice(2, -2), style: 'strong' }); continue }
-      if (/^\*[^*]+\*$/.test(seg)) { out.push({ kind: 'word', text: seg.slice(1, -1), style: 'em' }); continue }
-      if (/^`[^`]+`$/.test(seg)) { out.push({ kind: 'word', text: seg.slice(1, -1), style: 'code' }); continue }
+      const item = line.match(bullet)
+      if (item) {
+        const items = [item[1]]
+        while (i < lines.length) {
+          const next = lines[i].match(bullet)
+          if (!next) break
+          items.push(next[1])
+          i++
+        }
+        blocks.push(<ul key={blocks.length}>{items.map((text, n) => <li key={n}>{inlineText(text)}</li>)}</ul>)
+        continue
+      }
 
-      out.push({ kind: 'word', text: seg })
+      const paragraph = [line]
+      while (i < lines.length && lines[i].trim() && !heading.test(lines[i]) && !bullet.test(lines[i])) {
+        paragraph.push(lines[i++])
+      }
+      blocks.push(<p key={blocks.length}>{inlineText(paragraph.join('\n'))}</p>)
     }
   }
-
-  return out
+  return blocks
 }
 
 export default function Prose({ content }: { content: string }) {
-  const tokens = useMemo(() => tokenize(content), [content])
-  return (
-    <>
-      {tokens.map((token, i) => {
-        if (token.kind === 'pre') return <pre key={i}><code>{token.text}</code></pre>
-        if (token.style === 'strong') return <strong key={i}>{token.text}</strong>
-        if (token.style === 'em') return <em key={i}>{token.text}</em>
-        if (token.style === 'code') return <code key={i}>{token.text}</code>
-        return <span key={i}>{token.text}</span>
-      })}
-    </>
-  )
+  return useMemo(() => renderBlocks(content), [content])
 }

@@ -5,9 +5,9 @@ import type { IngestResponse, QueryResponse } from '../types'
  *  can state its own provenance honestly. */
 export const TOP_K = 5
 
-const baseURL = import.meta.env.VITE_API_URL
+const baseURL = import.meta.env.DEV ? undefined : import.meta.env.VITE_API_URL
 
-if (!baseURL) {
+if (import.meta.env.PROD && !baseURL) {
   // Without this the client falls back to relative URLs, every POST hits the
   // Vercel origin, and the HTML that comes back fails to parse as JSON.
   console.error('VITE_API_URL is not set — API requests will not reach the backend.')
@@ -37,10 +37,11 @@ export const queryRepo = async (
   question: string,
   top_k = TOP_K,
   signal?: AbortSignal,
+  repoUrl?: string,
 ): Promise<QueryResponse> => {
   const { data } = await client.post<QueryResponse>(
     '/query',
-    { question, top_k },
+    { question, top_k, repo_url: repoUrl },
     { signal, timeout: QUERY_TIMEOUT_MS },
   )
   return data

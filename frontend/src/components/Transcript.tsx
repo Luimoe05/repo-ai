@@ -1,5 +1,4 @@
 import Prose from './Prose'
-import { TOP_K } from '../api/client'
 import type { Exchange } from '../types'
 
 interface TranscriptProps {
@@ -20,9 +19,9 @@ export default function Transcript({ exchanges, onAsk, onRetry, pending }: Trans
   if (exchanges.length === 0) {
     return (
       <section className="empty">
-        <h2 className="empty-title">The source is ready. Where shall we start?</h2>
+        <h2 className="empty-title">Ask your first question</h2>
         <p className="empty-note">
-          Ask about the big picture or dig into a specific part of the code. Your questions and answers stay together here.
+          Choose a question below or write your own.
         </p>
         <ul className="starters">
           {STARTERS.map(q => (
@@ -41,18 +40,13 @@ export default function Transcript({ exchanges, onAsk, onRetry, pending }: Trans
   return (
     <div aria-live="polite">
       {exchanges.map(x => (
-        <article aria-busy={!x.answer && !x.error} className="sec" id={`section-${x.n}`} key={x.id} aria-labelledby={`q-${x.n}`}>
+        <article aria-busy={!x.answer && !x.error} className="sec" tabIndex={-1} id={`section-${x.n}`} key={x.id} aria-labelledby={`q-${x.n}`}>
           <p className="sec-num" aria-hidden="true">{String(x.n).padStart(2, '0')}</p>
           <div>
             <h2 className="sec-q" id={`q-${x.n}`}>{x.question}</h2>
 
             {x.answer && (
-              <>
-                <div className="sec-a"><Prose content={x.answer} /></div>
-                <p className="sec-src">
-                  <span className="label">Based on {TOP_K} relevant source passages</span>
-                </p>
-              </>
+              <div className="sec-a"><Prose content={x.answer} /></div>
             )}
 
             {!x.answer && !x.error && (
@@ -67,7 +61,10 @@ export default function Transcript({ exchanges, onAsk, onRetry, pending }: Trans
                 <span className="notice-tag">Failed</span>
                 <span className="notice-body">
                   {x.error}{' '}
-                  <button className="seed" type="button" disabled={pending} onClick={() => onRetry(x.id)}>Retry</button>
+                  <button className="seed" type="button" disabled={pending} onClick={event => {
+                    event.currentTarget.closest('article')?.focus({ preventScroll: true })
+                    onRetry(x.id)
+                  }}>Retry</button>
                 </span>
               </p>
             )}

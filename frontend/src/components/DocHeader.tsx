@@ -16,12 +16,8 @@ export default function DocHeader({ repoUrl, chunks, onReset, theme, onToggleThe
     <header className="doc-head">
       <Brand />
       <div className="doc-repo">
-        <span className="doc-repo-name" title={repoName}>{repoName}</span>
-        {/* Recovery after a dropped connection reaches this view without a
-            count. "0 source passages indexed" would be a lie; say nothing instead. */}
-        <span className="doc-chunks">
-          {chunks > 0 ? `${chunks.toLocaleString()} source passages indexed` : 'Ready to explore'}
-        </span>
+        <h1 className="doc-repo-name" title={repoName}>{repoName}</h1>
+        {chunks > 0 && <span className="doc-chunks">{chunks.toLocaleString()} source passages indexed</span>}
       </div>
       <ThemeToggle theme={theme} onToggle={onToggleTheme} />
       <button className="doc-reset" onClick={onReset}>Switch repo</button>

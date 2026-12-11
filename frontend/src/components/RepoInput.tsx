@@ -6,11 +6,6 @@ interface RepoInputProps {
   pending: boolean
   error: string | null
   elapsed: number
-  /** Seconds the last failed attempt ran for. A failure after a long wait is
-   *  usually a dropped connection rather than a rejected repo — the server may
-   *  have finished indexing regardless. */
-  failedAfter: number
-  onRecover: () => void
 }
 
 /** Repos that index quickly, so a first-time visitor doesn't have to bring
@@ -35,15 +30,14 @@ export default function RepoInput({
   pending,
   error,
   elapsed,
-  failedAfter,
-  onRecover,
 }: RepoInputProps) {
   const [url, setUrl] = useState('')
   const [validation, setValidation] = useState<string | null>(null)
   const [submittedUrl, setSubmittedUrl] = useState('')
   const inputRef = useRef<HTMLInputElement>(null)
   const selected = SEEDS.find(seed => seed.url === url.trim())
-  const visibleError = validation || (url === submittedUrl ? error : null)
+  const indexError = url === submittedUrl ? error : null
+  const visibleError = validation || indexError
 
   const selectExample = (value: string) => {
     setUrl(value)
@@ -62,12 +56,13 @@ export default function RepoInput({
     }
     setValidation(null)
     setSubmittedUrl(url)
+    inputRef.current?.focus({ preventScroll: true })
     onSubmit(normalized)
   }
 
   return (
     <form className="tp-form" onSubmit={handleSubmit} noValidate>
-      <label htmlFor="repo-url" className="input-label sr-only">GitHub repository URL</label>
+      <label htmlFor="repo-url" className="input-label">GitHub repository URL</label>
       <div className="field">
         <span className="field-mark" aria-hidden="true">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
@@ -83,9 +78,9 @@ export default function RepoInput({
           placeholder="https://github.com/owner/repo"
           value={url}
           onChange={e => { setUrl(e.target.value); setValidation(null) }}
-          disabled={pending}
+          readOnly={pending}
           aria-describedby={visibleError ? 'repo-help repo-error' : 'repo-help'}
-          aria-invalid={!!visibleError}
+          aria-invalid={!!validation}
           required
           title="Enter a public repository URL, such as https://github.com/owner/repo"
           autoComplete="url"
@@ -93,31 +88,32 @@ export default function RepoInput({
         />
         <button className="action" type="submit" disabled={pending || !url.trim()}>
           {pending && <span className="busy-indicator" aria-hidden="true" />}
-          {pending ? 'Indexing…' : 'Explore repository'}
+          {pending ? 'Indexing…' : indexError ? 'Retry indexing' : 'Explore repository'}
           {!pending && <span aria-hidden="true">→</span>}
         </button>
       </div>
 
-      <p className="input-help" id="repo-help">Public GitHub repositories · Indexing may take a few minutes.</p>
+      <div className="repo-feedback" aria-live="polite">
+        {pending ? (
+          <div className="tp-progress" id="repo-help">
+            <p className="tp-progress-row"><span>{phase(elapsed)}</span><span className="tp-elapsed" aria-hidden="true">{clock(elapsed)}</span></p>
+            <span className="scanline" aria-hidden="true" />
+          </div>
+        ) : (
+          <p className="input-help" id="repo-help">Supports Python, JavaScript, and TypeScript. Indexing may take a few minutes.</p>
+        )}
+      </div>
       {visibleError && (
         <p className="notice" id="repo-error" role="alert">
-          <span className="notice-tag">Failed</span>
+          <span className="notice-tag">{validation ? 'Check URL' : 'Indexing failed'}</span>
           <span className="notice-body">
             {visibleError}
-            {!validation && failedAfter > 25 && (
-              <>
-                {' '}
-                <button type="button" className="notice-action" onClick={onRecover}>
-                  Try asking anyway
-                </button>
-              </>
-            )}
           </span>
         </p>
       )}
       <div className="seeds">
-        <p className="seeds-label">Try a repository</p>
-        <ul className="repo-examples">
+        <p id="repo-examples-title" className="seeds-label">Try an example</p>
+        <ul className="repo-examples" aria-labelledby="repo-examples-title">
           {SEEDS.map(seed => (
             <li key={seed.url}>
               <button type="button" className="repo-example" aria-pressed={selected?.url === seed.url} onClick={() => selectExample(seed.url)} disabled={pending} title={seed.description} aria-label={`Use ${seed.label}`}>
@@ -127,14 +123,6 @@ export default function RepoInput({
             </li>
           ))}
         </ul>
-      </div>
-      <div className="repo-feedback" aria-live="polite" aria-atomic="true">
-        {pending ? (
-          <div className="tp-progress">
-            <p className="tp-progress-row"><span>{phase(elapsed)}</span><span className="tp-elapsed" aria-hidden="true">{clock(elapsed)}</span></p>
-            <span className="scanline" aria-hidden="true" />
-          </div>
-        ) : <p className="selection-note">{selected ? <><span aria-hidden="true">✓</span> {selected.label} selected. Ready to explore.</> : ''}</p>}
       </div>
     </form>
   )

@@ -39,7 +39,7 @@ const isTimeout = (e: ApiError) => e.code === 'ECONNABORTED' || e.code === 'ETIM
 export function describeIngestError(e: unknown): string {
   const err = e as ApiError
   if (err.response?.status === 429) {
-    return `Rate limit reached. RepoAI indexes 3 repositories an hour. ${retryAfter(err)}, or query the repo already indexed.`
+    return `Rate limit reached. RepoAI indexes 3 repositories an hour. ${retryAfter(err)}.`
   }
   if (isTimeout(err)) {
     return 'That repository took longer than six minutes to index. Try a smaller repository.'

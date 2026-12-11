@@ -14,7 +14,7 @@ interface QueryProps {
 }
 
 export default function Query({ repoUrl, chunks, onReset, theme, onToggleTheme }: QueryProps) {
-  const { exchanges, ask, retry, pending } = useQuery()
+  const { exchanges, ask, retry, pending } = useQuery(repoUrl)
   const [activeId, setActiveId] = useState<string | null>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
 
@@ -46,20 +46,25 @@ export default function Query({ repoUrl, chunks, onReset, theme, onToggleTheme }
     return () => { root.removeEventListener('scroll', onScroll); cancelAnimationFrame(frame) }
   }, [count, exchanges])
 
-  /* Bring the newest section to the top of the page, the way turning to a
-     new chapter would. */
   useEffect(() => {
-    if (count === 0) return
-    document.getElementById(`section-${count}`)?.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
+    if (count > 0) document.getElementById(`section-${count}`)?.scrollIntoView({ block: 'start' })
   }, [count])
 
   const jump = (id: string) => {
     const target = exchanges.find(x => x.id === id)
-    if (target) document.getElementById(`section-${target.n}`)?.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
+    const article = target && document.getElementById(`section-${target.n}`)
+    article?.focus({ preventScroll: true })
+    article?.scrollIntoView({ block: 'start' })
+  }
+
+  const askStarter = (question: string) => {
+    void ask(question)
+    scrollRef.current?.focus({ preventScroll: true })
   }
 
   return (
     <div className="doc">
+      <a className="skip-link" href="#question">Skip to question field</a>
       <DocHeader
         repoUrl={repoUrl}
         chunks={chunks}
@@ -68,13 +73,13 @@ export default function Query({ repoUrl, chunks, onReset, theme, onToggleTheme }
         onToggleTheme={onToggleTheme}
       />
 
-      <div className="doc-main">
-        <ContentsRail exchanges={exchanges} activeId={activeId} onJump={jump} />
+      <div className={count ? "doc-main" : "doc-main doc-empty"}>
+        {count > 0 && <ContentsRail exchanges={exchanges} activeId={activeId} onJump={jump} />}
 
         <div className="doc-col">
           <main className="doc-scroll" ref={scrollRef} tabIndex={-1} aria-label="Repository answers">
             <div className="doc-sheet">
-              <Transcript exchanges={exchanges} onAsk={ask} onRetry={retry} pending={pending} />
+              <Transcript exchanges={exchanges} onAsk={askStarter} onRetry={retry} pending={pending} />
             </div>
           </main>
           <Composer onSubmit={ask} pending={pending} />

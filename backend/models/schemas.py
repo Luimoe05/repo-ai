@@ -6,6 +6,7 @@ from pydantic import BaseModel, field_validator
 class QueryRequest(BaseModel):
     question: str
     top_k: int = 5
+    repo_url: str | None = None
 
 
 class QueryResponse(BaseModel):

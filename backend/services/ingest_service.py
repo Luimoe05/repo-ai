@@ -278,7 +278,7 @@ def _ensure_index() -> None:
         )
 
 
-def embed_and_store(chunks: list[dict]) -> None:
+def embed_and_store(chunks: list[dict], repo_url: str) -> None:
     if not chunks:
         raise IngestError(
             "No supported source files found in that repository."
@@ -302,7 +302,7 @@ def embed_and_store(chunks: list[dict]) -> None:
     vectors = []
     for batch, batch_embeddings in zip(batches, embeddings):
         for chunk, embedding in zip(batch, batch_embeddings):
-            metadata = {"text": chunk["text"], "source": chunk["source"]}
+            metadata = {"text": chunk["text"], "source": chunk["source"], "repo_url": repo_url}
             if chunk.get("start_line"):
                 metadata["start_line"] = chunk["start_line"]
                 metadata["end_line"] = chunk["end_line"]
@@ -361,5 +361,5 @@ def ingest(repo_url: str) -> int:
         clone_repo(repo_url, repo_dir)
         files = collect_files(repo_dir)
         chunks = collect_chunks(files, Path(repo_dir))
-        embed_and_store(chunks)
+        embed_and_store(chunks, repo_url)
         return len(chunks)
